@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#111111">
+    <title>Periodic Table</title>
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+    <script>
+        if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock("landscape").catch(() => {});
+        }
+
+        try {
+            const origLanguage = Object.getOwnPropertyDescriptor(Navigator.prototype, "language");
+            window.__browserLanguage = origLanguage && origLanguage.get
+                ? origLanguage.get.call(navigator)
+                : navigator.language || navigator.userLanguage || "en";
+
+            const savedLang = localStorage.getItem("user_lang") || "";
+            window.__customLocale = savedLang;
+            if (origLanguage && origLanguage.configurable) {
+                Object.defineProperty(Navigator.prototype, "language", {
+                    get: function () {
+                        return window.__customLocale || origLanguage.get.apply(this);
+                    },
+                    configurable: true
+                });
+            }
+            const origLanguages = Object.getOwnPropertyDescriptor(Navigator.prototype, "languages");
+            if (origLanguages && origLanguages.configurable) {
+                Object.defineProperty(Navigator.prototype, "languages", {
+                    get: function () {
+                        return window.__customLocale ? [window.__customLocale] : origLanguages.get.apply(this);
+                    },
+                    configurable: true
+                });
+            }
+        } catch (e) {}
+    </script>
+</head>
+<body>
+<script src="webApp.js"></script>
+</body>
+</html>
